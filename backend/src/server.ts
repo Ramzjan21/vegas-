@@ -1,46 +1,14 @@
-import express from 'express';
-import cors from 'cors';
 import dotenv from 'dotenv';
 import { exec } from 'child_process';
 import util from 'util';
-import apiRoutes from './routes';
-import { notFound, errorHandler } from './middleware/errorMiddleware';
+import app from './app';
 import prisma from './config/db';
 import { seedInitialData } from './utils/seedData';
 
 dotenv.config();
 
 const execAsync = util.promisify(exec);
-
-const app = express();
 const PORT = Number(process.env.PORT) || 5000;
-
-// Middlewares
-app.use(cors({
-  origin: '*',
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-}));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-// Health Check / Root (responds immediately without DB requirement)
-app.get('/', (req, res) => {
-  res.json({
-    success: true,
-    name: 'Vegas Cafe Management System API',
-    version: '1.0.0',
-    status: 'online',
-    timestamp: new Date().toISOString(),
-  });
-});
-
-// API Routes
-app.use('/api', apiRoutes);
-
-// Error Handling
-app.use(notFound);
-app.use(errorHandler);
 
 // Background Database Initialization (Non-blocking so port binds instantly)
 async function initializeDatabase() {
