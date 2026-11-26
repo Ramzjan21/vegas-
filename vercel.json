@@ -1,10 +1,14 @@
 {
-  "buildCommand": "cd frontend && npm install --include=dev && npm run build",
+  "installCommand": "npm install",
+  "buildCommand": "cd backend && npm install && node scripts/switch-db.js postgres && npx prisma generate && npx tsc && npx tsx scripts/vercel-db.ts && cd ../frontend && npm install --include=dev && npm run build",
   "outputDirectory": "frontend/dist",
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "backend/{dist,node_modules/.prisma/client}/**"
     }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
